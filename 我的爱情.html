@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我们的爱情故事地图 (结婚7周年纪念版)</title>
+    <link rel="stylesheet" href="https://unpkg.com/element-plus/dist/index.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root { 
+            --primary-color: #409EFF; 
+            --text-color: #333; 
+            --text-color-light: #666; 
+            --border-color: #e4e7ed; 
+            --card-bg: #fff; 
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.08); 
+            --accent-color: #FF7A9C; 
+            --overlay-bg-color: rgba(255, 255, 255, 0.85); 
+            --anniversary-color: #E63946; /* 7周年主题色（红色系，象征热烈与长久） */
+        }
+        
+        body, html { 
+            margin: 0; 
+            padding: 0; 
+            height: 100%; 
+            width: 100%; 
+            font-family: 'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', '微软雅黑', Arial, sans-serif; 
+            overflow: hidden; 
+            color: var(--text-color); 
+            background-image: url('https://images.unsplash.com/photo-1517256673645-37d9e64f1113?q=80&w=2048&auto=format&fit=crop'); 
+            background-size: cover; 
+            background-position: center; 
+            background-attachment: fixed; 
+            position: relative; 
+        }
+        
+        body::before { 
+            content: "鹤岗 · 哈尔滨 · 青岛 · 深圳"; 
+            position: absolute; 
+            top: 50%; 
+            left: 50%; 
+            transform: translate(-50%, -50%); 
+            font-size: 15vw; 
+            font-weight: 900; 
+            color: rgba(255, 255, 255, 0.03); 
+            z-index: 1; 
+            white-space: nowrap; 
+        }
+        
+        /* 新增：7周年顶部总结横幅 */
+        .anniversary-banner {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: 15px 20px;
+            background-color: rgba(230, 57, 70, 0.9);
+            color: white;
+            text-align: center;
+            z-index: 20;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            backdrop-filter: blur(4px);
+        }
+        
+        .banner-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+        }
+        
+        .banner-stat {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+        }
+        
+        .banner-stat i {
+            font-size: 1.5em;
+        }
+        
+        .banner-stat .number {
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+        
+        .banner-message {
+            font-size: 16px;
+            font-weight: 500;
+            flex: 1;
+            min-width: 300px;
+        }
+        
+        .anniversary-tag {
+            background-color: white;
+            color: var(--anniversary-color);
+            padding: 3px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        
+        .corner-decoration { 
+            position: absolute; 
+            font-size: 3em; 
+            color: var(--accent-color); 
+            opacity: 0.15; 
+            z-index: 5; 
+        }
+        
+        .corner-decoration.top-left { top: 70px; left: 20px; } /* 下移避开横幅 */
+        .corner-decoration.top-right { top: 70px; right: 20px; } /* 下移避开横幅 */
+        .corner-decoration.bottom-left { bottom: 20px; left: 20px; }
+        .corner-decoration.bottom-right { bottom: 20px; right: 20px; transform: rotate(180deg); }
+        
+        #app { 
+            display: flex; 
+            height: 100%; 
+            position: relative; 
+            z-index: 10; 
+            padding-top: 70px; /* 为顶部横幅预留空间 */
+        }
+        
+        .timeline-container { 
+            width: 320px; 
+            padding: 20px; 
+            background-color: var(--overlay-bg-color); 
+            backdrop-filter: blur(8px); 
+            border-right: 1px solid rgba(228, 231, 237, 0.5); 
+            overflow-y: auto; 
+            display: flex; 
+            flex-direction: column; 
+            box-shadow: var(--shadow); 
+        }
+        
+        .timeline-container h2 { 
+            text-align: center; 
+            margin: 0 0 20px 0; 
+            color: var(--primary-color); 
+            font-weight: 600; 
+        }
+        
+        /* 7周年时间轴节点高亮 */
+        .el-timeline-item.anniversary-item .el-timeline-item__content {
+            color: var(--anniversary-color);
+            font-weight: bold;
+        }
+        
+        .el-timeline-item.anniversary-item .el-timeline-item__dot {
+            background-color: var(--anniversary-color) !important;
+            border-color: var(--anniversary-color) !important;
+            box-shadow: 0 0 0 4px rgba(230, 57, 70, 0.2);
+        }
+        
+        .main-content { 
+            flex-grow: 1; 
+            display: flex; 
+            flex-direction: column; 
+        }
+        
+        .photo-display { 
+            padding: 20px; 
+            box-sizing: border-box; 
+            display: flex; 
+            align-items: center; 
+            gap: 20px; 
+            max-height: 50vh; 
+            overflow-y: auto; 
+            background-color: var(--overlay-bg-color); 
+            backdrop-filter: blur(8px); 
+            border-bottom: 1px solid rgba(228, 231, 237, 0.5); 
+        }
+        
+        .decorative-panel { 
+            flex-shrink: 0; 
+            width: 120px; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: center; 
+            gap: 15px; 
+            color: var(--accent-color); 
+            font-size: 0.9em; 
+            text-align: center; 
+        }
+        
+        .decorative-panel.anniversary-decoration {
+            color: var(--anniversary-color);
+        }
+        
+        .decorative-panel i { 
+            font-size: 2.5em; 
+            opacity: 0.8; 
+        }
+        
+        .decorative-panel .text-content { 
+            line-height: 1.5; 
+        }
+        
+        .decorative-panel.right { 
+            transform: scaleX(-1); 
+        }
+        
+        .decorative-panel.right .text-content { 
+            transform: scaleX(-1); 
+        }
+        
+        .content-area { 
+            flex-grow: 1; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: center; 
+            gap: 15px; 
+            min-width: 0; 
+        }
+        
+        .content-area h3 { 
+            margin: 0; 
+            font-size: 1.5em; 
+            font-weight: 600; 
+        }
+        
+        .content-area h3.anniversary-title {
+            color: var(--anniversary-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .content-area h3.anniversary-title i {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        .content-area p { 
+            margin: 0; 
+            color: var(--text-color-light); 
+            line-height: 1.6; 
+            max-width: 100%; 
+        }
+        
+        .content-area img { 
+            max-width: 100%; 
+            max-height: 280px; 
+            width: auto; 
+            height: auto; 
+            cursor: pointer; 
+            border-radius: 8px; 
+            box-shadow: var(--shadow); 
+            transition: transform 0.3s ease; 
+        }
+        
+        .content-area img:hover { 
+            transform: scale(1.02); 
+        }
+        
+        .initial-message { 
+            flex-grow: 1; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            flex-direction: column; 
+            gap: 10px; 
+        }
+        
+        #map-container { 
+            flex-grow: 1; 
+            min-height: 300px; 
+            background-color: #e8e8e8; 
+            position: relative; /* 为加载动画定位 */
+        }
+
+        /* --- 新增：地图加载动画样式 --- */
+        #map-container::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: rgba(255, 255, 255, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1;
+        }
+        
+        #map-container::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            z-index: 2;
+        }
+        
+        #map-container.loaded::before,
+        #map-container.loaded::after {
+            display: none;
+        }
+        
+        @keyframes spin {
+            0% { transform: translate(-50%, -50%) rotate(0deg); }
+            100% { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+        /* --- 地图加载动画样式结束 --- */
+
+        /* --- 新增：信息窗口模板样式 --- */
+        .info-window-content {
+            padding: 10px;
+            text-align: center;
+            max-width: 250px;
+        }
+        .info-window-content .info-title {
+            margin: 0 0 5px 0;
+            color: var(--primary-color);
+            font-size: 16px;
+            font-weight: bold;
+        }
+        .info-window-content .info-description {
+            margin: 0;
+            font-size: 13px;
+            line-height: 1.5;
+            color: var(--text-color);
+        }
+        .info-window-content .info-date {
+            margin: 0 0 5px 0;
+            font-size: 12px;
+            color: #999;
+        }
+        /* 7周年信息窗口标题高亮 */
+        .info-window-content.anniversary .info-title {
+            color: var(--anniversary-color);
+        }
+        /* --- 信息窗口模板样式结束 --- */
+        
+        .enlarged-img { 
+            width: 100%; 
+            border-radius: 8px; 
+        }
+        
+        .el-timeline-item__content { 
+            padding-bottom: 20px !important; 
+        }
+        
+        .el-timeline-item.is-active .el-timeline-item__content { 
+            font-weight: bold; 
+            color: var(--primary-color); 
+            border-color: var(--primary-color); 
+        }
+        
+        .el-dialog__body { 
+            padding: 0 !important; 
+        }
+        
+        .el-dialog__header { 
+            border-bottom: 1px solid var(--border-color); 
+        }
+        
+        /* 响应式适配 */
+        @media (max-width: 768px) {
+            .banner-content {
+                gap: 10px;
+            }
+            .banner-stat {
+                font-size: 12px;
+            }
+            .banner-message {
+                font-size: 14px;
+                min-width: 300px;
+            }
+            .anniversary-tag {
+                padding: 2px 8px;
+                font-size: 12px;
+            }
+            #app {
+                padding-top: 100px;
+            }
+            .photo-display {
+                flex-direction: column;
+                max-height: 60vh;
+                gap: 10px;
+            }
+            .decorative-panel {
+                width: 80px;
+                gap: 10px;
+            }
+            .decorative-panel i {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 新增：7周年顶部总结横幅 -->
+    <div class="anniversary-banner">
+        <div class="banner-content">
+            <div class="banner-stat">
+                <i class="fas fa-heart"></i>
+                <span>相识时长：<span class="number" id="acquaintance-duration">0年0月0天</span></span>
+            </div>
+            <div class="banner-stat">
+                <i class="fas fa-route"></i>
+                <span>旅程总程：<span class="number" id="total-distance">0</span> 公里</span>
+            </div>
+            <div class="banner-message">
+                磕磕绊绊皆是生活，悲喜相伴亦是缘分 | 结婚7周年快乐，往后余生更加努力❤️
+            </div>
+            <div class="anniversary-tag">
+                <i class="fas fa-diamond"></i> 结婚7周年纪念
+            </div>
+        </div>
+    </div>
+
+    <div class="corner-decoration top-left"><i class="fa-solid fa-heart"></i></div>
+    <div class="corner-decoration top-right"><i class="fa-solid fa-star"></i></div>
+    <div class="corner-decoration bottom-left"><i class="fa-solid fa-moon"></i></div>
+    <div class="corner-decoration bottom-right"><i class="fa-solid fa-sun"></i></div>
+
+    <div id="app">
+        <div class="timeline-container">
+            <h2><i class="fas fa-heart"></i> 我们的爱情故事</h2>
+            <el-timeline>
+                <el-timeline-item
+                    v-for="(event, index) in events"
+                    :key="index"
+                    :timestamp="event.date"
+                    placement="right"
+                    @click.native="handleTimelineClick(index)"
+                    :class="[
+                        { 'is-active': currentIndex === index },
+                        { 'anniversary-item': event.isAnniversary }
+                    ]"
+                >
+                    {{ event.title }}
+                </el-timeline-item>
+            </el-timeline>
+        </div>
+        
+        <div class="main-content">
+            <div class="photo-display">
+                <div v-if="!currentEvent" class="initial-message">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <p>点击左侧时间轴，开始我们的故事...</p>
+                </div>
+                <template v-else>
+                    <div :class="['decorative-panel', 'left', currentEvent.isAnniversary ? 'anniversary-decoration' : '']">
+                        <i :class="currentEvent.decoration.icon"></i>
+                        <div class="text-content" v-html="currentEvent.decoration.leftText"></div>
+                    </div>
+                    <div class="content-area">
+                        <h3 :class="currentEvent.isAnniversary ? 'anniversary-title' : ''">
+                            <i v-if="currentEvent.isAnniversary" class="fas fa-diamond"></i>
+                            {{ currentEvent.title }}
+                        </h3>
+                        <p>{{ currentEvent.description }}</p>
+                        <img :src="currentEvent.imageUrl" @click="dialogVisible = true" @error="handleImageError" alt="故事照片" />
+                    </div>
+                    <div :class="['decorative-panel', 'right', currentEvent.isAnniversary ? 'anniversary-decoration' : '']">
+                        <i :class="currentEvent.decoration.icon"></i>
+                        <div class="text-content" v-html="currentEvent.decoration.rightText"></div>
+                    </div>
+                </template>
+            </div>
+            <div id="map-container"></div>
+        </div>
+        
+        <el-dialog v-model="dialogVisible" :title="currentEvent ? currentEvent.title : '美好瞬间'" width="80%" append-to-body>
+            <img :src="currentEvent.imageUrl" class="enlarged-img" @error="handleImageError" alt="放大的故事照片" />
+        </el-dialog>
+    </div>
+
+    <!-- 修正：使用 script 标签作为模板容器 -->
+    <script type="text/html" id="info-window-template">
+        <div class="info-window-content">
+            <h4 class="info-title"></h4>
+            <p class="info-date"></p>
+            <p class="info-description"></p>
+        </div>
+    </script>
+
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="https://unpkg.com/element-plus/dist/index.full.js"></script>
+    <script type="text/javascript" src="https://webapi.amap.com/maps?v=2.0&key=5fdd01771aeb6d70afbf04df394b940f&securityJsCode=8bf3ac670a3443a8477ebf6734d6f721"></script> 
+    
+    <script>
+        const { createApp, ref, onMounted, onBeforeUnmount, nextTick } = Vue;
+
+        createApp({
+            setup() {
+                // ========== 核心优化：新增7周年节点+数据计算 ==========
+                // 1. 基础数据定义
+                const loveStartDate = new Date('2008-09-01'); // 相识起始日期
+                const weddingDate = new Date('2019-01-05'); // 结婚日期
+                const currentDate = new Date(); // 当前日期
+
+                // 2. 事件数据（新增结婚7周年节点）
+                const events = ref([
+                    { date: '2008-09-14', title: '大庆·初见少年时', description: '高中教学楼前的阳光，晃得人睁不开眼。谁也未曾料到，这惊鸿一瞥，会成为往后余生里最温柔的牵绊。', imageUrl: 'https://img.remit.ee/api/file/BQACAgUAAyEGAASHRsPbAAEPidNpWkI0mcL86nt_WDCOxKvs8-wbyAACGBwAAkKH2FbKUeEa43Uw6DgE.jpg', position: [124.826, 46.047], decoration: { icon: 'fas fa-seedling', leftText: '故事的<br/>序章', rightText: '阳光正好<br/>微风不燥' } },
+                    { date: '2017-01-28', title: '佳木斯·陪着我去我的母校重游', description: '踩着厚厚的积雪，你牵着我的手走在我曾奔跑过的校园小径。脚下的积雪被踩得“咯吱”作响，那声音，仿佛是我们爱情序曲里最动听的音符。', imageUrl: 'https://img.remit.ee/api/file/BQACAgUAAyEGAASHRsPbAAEPji5pW2HczFbrHaDEFidXss7DfrYvZgACwBgAAkKH4FZjIjLf2Dl5CjgE.jpg', position: [130.364152,46.785772], decoration: { icon: 'fas fa-school', leftText: '你的过去<br/>我来补全', rightText: '雪落无声<br/>爱意满满' } },
+                    { date: '2017-02-01', title: '鹤岗·第一次登门', description: '零下二十度的北风，吹不散心里的紧张。', imageUrl: 'https://img.remit.ee/api/file/BQACAgUAAyEGAASHRsPbAAEPihFpWkqzDmaehy5W-brLOlTw4tpXyQACgRwAAkKH2FZlhEGGwJTX0TgE.jpg', position: [130.309, 47.363], decoration: { icon: 'fas fa-igloo', leftText: '忐忑的<br/>心跳', rightText: '北方的雪<br/>暖了心房' } },
+                    { date: '2017-02-15', title: '成都&乐山之旅', description: '我们一头扎进了成都的温柔乡。锦里的红灯笼，宽窄巷子的人流涌动，还有那让人欲罢不能的麻辣火锅，都让我们流连忘返。在乐山，我们在大佛脚下吃小吃，看江水滔滔，感受着这座城市的悠闲与惬意。这趟旅行，是我们第一次长途结伴，也让我们更加了解彼此，确认了对方就是想要一起看世界的那个人。', imageUrl: 'https://img.remit.ee/api/file/BQACAgUAAyEGAASHRsPbAAEPjkxpW2bV13TZ5AqfIMWMY0DvKmkcDAACGBkAAkKH4FZN4SjgRGDlrTgE.jpg', position: [104.09,30.66], decoration: { icon: 'fas fa-map-signs', leftText: '第一次<br/>长途旅行', rightText: '天府之国<br/>麻辣爱情' } },
+                    { date: '2017-06-08', title: '第一次看话剧-乌龙山伯爵', description: '在海淀剧院，我们第一次一起看话剧。开心麻花的《乌龙山伯爵》笑点密集，全场笑声不断。黑暗中，我偷偷看着你被逗笑时上扬的嘴角，心里比自己笑出来还要开心。散场后，我们手牵手走在夏夜的街头，讨论着剧中的情节，那一刻，我觉得幸福就是这么简单。', imageUrl: 'https://img.remit.ee/api/file/BQACAgUAAyEGAASHRsPbAAEPjldpW2jcBNwDpcWXV3HLU7xFRL8jmAACMRkAAkKH4FaN6L_imzK8dTgE.jpg', position: [116.318139,39.976627], decoration: { icon: 'fas fa-theater-masks', leftText: '初次体验<br/>话剧魅力', rightText: '你笑起来<br/>真好看' } },
+                    { date: '2017-08-19', title: '谈恋爱一周年', description: '不知不觉，我们已经走过了一整个春夏秋冬。没有铺张的庆祝，只是在那个我们初遇的城市，吃了一顿简单的晚餐。窗外是熟悉的街景，身边是最爱的人，原来，细水长流才是爱情最美的模样。', imageUrl: 'https://img.remit.ee/api/file/BQACAgUAAyEGAASHRsPbAAEPjlxpW2loi3oXeZHqzckhNOTCKY7EwgACOxkAAkKH4FZJaN2dEbuLNDgE.jpg', position: [124.826, 46.047], decoration: { icon: 'fas fa-calendar-check', leftText: '一周年<br/>快乐', rightText: '四季流转<br/>爱你如初' } },
+                    { date: '2017-09-01', title: '北京·并肩北漂路', description: '挤过早晚高峰的地铁，吃过加班后的泡面。小小的出租屋里，我们把梦想和爱意，一起熬成了冒着热气的粥。', imageUrl: 'https://img.remit.ee/api/file/BQACAgUAAyEGAASHRsPbAAEPjfFpW1NMlBiJBoa10ilVhfqBNQOR4gACCxgAAkKH4FbIEs5sF8GZVzgE.jpg', position: [116.464951,39.829387], decoration: { icon: 'fas fa-building', leftText: '风雨同舟<br/>携手前行', rightText: '大城小事<br/>皆是我们' } },
+                    { date: '2018-08-19', title: '谈恋爱两周年', description: '两年了，我们的感情在平淡的生活中愈发醇厚。这一年，我们经历了工作的变动，也一起规划着未来的家。我们的爱情，不再仅仅是风花雪月，更融入了柴米油盐的踏实和温暖。', imageUrl: 'https://img.remit.ee/api/file/BQACAgUAAyEGAASHRsPbAAEPjmZpW2nAfg29L4iuAmFJWYV0DFiPdwACQRkAAkKH4FY0laFxwxPz2TgE.jpg', position: [116.464951,39.829387], decoration: { icon: 'fas fa-calendar-check', leftText: '两周年<br/>相伴', rightText: '柴米油盐<br/>亦是浪漫' } },
+                    { date: '2018-09-29', title: '持证上岗', description: '今天，我们终于“持证上岗”了。没有太多的言语，只有相视一笑的默契。从此，我们不仅是彼此的爱人，更是法律上的家人。', imageUrl: 'https://img.remit.ee/api/file/BQACAgUAAyEGAASHRsPbAAEPjmlpW2qEWQ3GiWCa61SaFytEKdnnQwACSBkAAkKH4Fa-1Qk_fFso8TgE.jpg', position: [124.826, 46.047], decoration: { icon: 'fas fa-id-card', leftText: '一纸婚约<br/>一生承诺', rightText: '从此我们<br/>是一家人' } },
+                    { date: '2018-11-24', title: '拍婚纱照', description: '初冬的北京带着微凉，我们却揣着滚烫的期待奔赴婚纱摄影棚。从试穿第一套婚纱时的羞涩对视，到外景拍摄时迎着风的相拥浅笑；今天，我们把这份期许，绣进了婚纱里。', imageUrl: 'https://img.remit.ee/api/file/BQACAgUAAyEGAASHRsPbAAEPjnhpW3GMnwLUqsrrclu2huHEbwKUDQACaxkAAkKH4FZwExBhQOgzWjgE.jpg', position: [116.464951,39.829387], decoration: { icon: 'fas fa-camera', leftText: '定格美好<br/>瞬间', rightText: '你穿婚纱<br/>的样子真美' } },
+                    { date: '2019-01-05', title: '结婚典礼', description: '寒冬的大庆虽寒风凛冽，婚礼现场却暖意融融。红毯尽头，你身着礼服向我走来的模样，让所有过往的艰辛都有了圆满的注脚。曾一起在出租屋的小灯下规划未来，曾在加班深夜互相陪伴鼓劲，那些挤地铁、吃泡面的平凡日子，都化作了此刻交换戒指时的热泪与誓言。远道而来的亲友见证着我们的幸福，这座充满暖意的城市承载着我们的初心——从此风雨同舟，往后岁岁年年，大城小事，皆是我们的独家记忆。', imageUrl: 'https://img.remit.ee/api/file/BQACAgUAAyEGAASHRsPbAAEPjnlpW3G3YQaHPFmIVIW93ItuuxF_6gACbBkAAkKH4FbbAAEY3vOz7nk4BA.jpg', position: [124.826, 46.047], decoration: { icon: 'fas fa-ring', leftText: '执子之手<br/>与子偕老', rightText: '今日大婚<br/>余生请多指教' } },
+                    { date: '2019-07-19', title: '孩子出生第一天', description: '一声响亮的啼哭，宣告着我们的小家庭迎来了新的成员。看着你疲惫却幸福的脸庞，和那个皱巴巴的小生命，我知道，我们的世界从此变得更加完整和充满希望。', imageUrl: 'https://img.remit.ee/api/file/BQACAgUAAyEGAASHRsPbAAEPjn9pW3diCTzzQpeeAAHLaw-VBBQ4aZ4AAoYZAAJCh-BWlkSQom9Vh1Q4BA.jpg', position: [124.826, 46.047], decoration: { icon: 'fas fa-baby', leftText: '新生命<br/>的降临', rightText: '三口之家<br/>幸福开始' } },
+                    { date: '2021-01-05', title: '结婚两周年纪念日', description: '结婚两周年，我们的生活因为小家伙的到来而变得忙碌又甜蜜。没有了二人世界的浪漫，却多了一份为人父母的责任与喜悦。看着孩子熟睡的脸庞，我们相视一笑，这就是我们最想要的幸福。', imageUrl: 'https://img.remit.ee/api/file/BQACAgUAAyEGAASHRsPbAAEPjoVpW3fGd4vUEk4KXa9ukCXRZRlddAACihkAAkKH4FbRXbp6U8vKYDgE.jpg', position: [116.464951,39.829387], decoration: { icon: 'fas fa-calendar-check', leftText: '结婚两周年<br/>快乐', rightText: '三口之家<br/>幸福满满' } },
+                    { date: '2022-04-05', title: '为了你，从北京到深圳', description: '为了更好的发展，我们毅然决定离开生活多年的北京，奔赴一个全新的城市——深圳。陌生的环境，新的工作，一切都充满了挑战，但只要我们一家人在一起，哪里都是家。', imageUrl: 'https://img.remit.ee/api/file/BQACAgUAAyEGAASHRsPbAAEPjohpW3iHsmf118kx8vMnwA_Td0uh1gACjxkAAkKH4FZNIylq5oo7rzgE.jpg', position: [114.046753,22.543096], decoration: { icon: 'fas fa-plane-departure', leftText: '为爱迁徙<br/>南下深圳', rightText: '新的城市<br/>新的开始' } },
+                    { date: '2023-03-04', title: '深圳较场尾海边', description: '吹吹海风，聆听大自然的声音。', imageUrl: 'https://img.remit.ee/api/file/BQACAgUAAyEGAASHRsPbAAEPjsxpW4BCAAG_QlQxU0Z3A8lDUsFJlI4AAuUZAAJCh-BWoGa1TqVv6NY4BA.jpg', position: [114.513159,22.59042], decoration: { icon: 'fas fa-water', leftText: '海风轻拂<br/>岁月静好', rightText: '亲子时光<br/>快乐无限' } },
+                    { date: '2023-08-15', title: '长沙游玩', description: '在长沙，我们品尝了各种特色小吃，游览了橘子洲头，感受了这座城市的热情与活力。', imageUrl: 'https://img.remit.ee/api/file/BQACAgUAAyEGAASHRsPbAAEPjtBpW4EStxZ97trOjny_aEptjVFu9gAC6RkAAkKH4FYRKcTRYSApiTgE.jpg', position: [112.954786,28.223926], decoration: { icon: 'fas fa-utensils', leftText: '美食之都<br/>长沙', rightText: '辣得过瘾<br/>玩得开心' } },
+                    { date: '2023-12-17', title: '香港迪士尼游玩', description: '带着孩子去了香港迪士尼，我们仿佛也回到了童年。这一天，我们都是快乐的孩子。', imageUrl: 'https://img.remit.ee/api/file/BQACAgUAAyEGAASHRsPbAAEPjpRpW3lkBfJpeKQwEUB6_c8sVQ0leQACohkAAkKH4FaTtCHlDchHojgE.jpg', position: [114.046753,22.309548], decoration: { icon: 'fas fa-magic', leftText: '童话世界<br/>迪士尼', rightText: '亲子时光<br/>快乐无限' } },
+                    { date: '2024-03-17', title: '泉州游玩', description: '在泉州，我们漫步在古老的街巷，感受着这座历史文化名城的独特魅力。让人回味无穷的闽南美食，给我们留下了深刻的印象。', imageUrl: 'https://img.remit.ee/api/file/BQACAgUAAyEGAASHRsPbAAEPjpppW3oaKxkYv8EkqMYke_F1K3H-1gACrBkAAkKH4FZhDZTjV9RWNDgE.jpg', position: [118.584707,24.862685], decoration: { icon: 'fas fa-landmark', leftText: '闽南文化<br/>之旅', rightText: '古城韵味<br/>美食飘香' } },
+                    { date: '2024-09-16', title: '赣州游玩', description: '赣州的古城墙蜿蜒曲折，郁孤台的历史厚重感扑面而来。我们在江边散步，听着当地的故事，品尝着特色小吃，感受着这座城市的宁静与美好。', imageUrl: 'https://img.remit.ee/api/file/BQACAgUAAyEGAASHRsPbAAEPjptpW3qYbe72HxYutbgMC203-zJJdgACrhkAAkKH4FbSH0GwsmNKjzgE.jpg', position: [114.93079,25.823173], decoration: { icon: 'fas fa-monument', leftText: '红色故都<br/>客家摇篮', rightText: '古城漫步<br/>历史回响' } },
+                    { date: '2024-10-01', title: '环深游玩', description: '国庆假期，我们选择了珠海作为目的地。在情侣路上吹着海风，欣赏着澳门的夜景，感受着这座海滨城市的浪漫与活力。这是一次轻松愉快的家庭旅行。', imageUrl: 'https://img.remit.ee/api/file/BQACAgUAAyEGAASHRsPbAAEPjqBpW3rwfl5qBn_MUfWUUl_0si3JEwACtBkAAkKH4FZnQ9cqgfF0ljgE.jpg', position: [113.584707,22.260584], decoration: { icon: 'fas fa-water', leftText: '海滨城市<br/>浪漫珠海', rightText: '海风习习<br/>夜景迷人' } },
+                    { date: '2025-01-17', title: '鹤岗东北过年', description: '时隔多年，我们带着孩子回到鹤岗过年。熟悉的冰天雪地，热情的家人朋友，还有那顿充满东北特色的年夜饭，都让我们感受到了浓浓的年味和家的温暖。', imageUrl: 'https://img.remit.ee/api/file/BQACAgUAAyEGAASHRsPbAAEPjqFpW3tUqWdoHH8Lae-w5e0eaRE_5gACuBkAAkKH4FYAAZWeznTcB1w4BA.jpg', position: [130.309, 47.363], decoration: { icon: 'fas fa-snowflake', leftText: '回到东北<br/>过大年', rightText: '冰天雪地<br/>年味十足' } },
+                    { date: '2025-05-01', title: '深圳露营装备升级', description: '我们升级了露营装备，期待着更多与大自然亲密接触的美好时光。', imageUrl: 'https://img.remit.ee/api/file/BQACAgUAAyEGAASHRsPbAAEPjtdpW4InZbgZnVRhGQISGOOALFYbUwAC8hkAAkKH4FaSWocKT4K5zzgE.jpg', position: [114.411729,22.70439], decoration: { icon: 'fas fa-campground', leftText: '露营装备<br/>升级', rightText: '亲近自然<br/>享受生活' } },
+                    { date: '2025-08-14', title: '桂林游玩', description: '桂林山水甲天下，我们乘船游览了漓江，欣赏了两岸如画的风景，感受了大自然的鬼斧神工。', imageUrl: 'https://img.remit.ee/api/file/BQACAgUAAyEGAASHRsPbAAEPjqFpW3tUqWdoHH8Lae-w5e0eaRE_5gACuBkAAkKH4FYAAZWeznTcB1w4BA.jpg', position: [110.430087,25.148385], decoration: { icon: 'fas fa-mountain', leftText: '桂林山水<br/>甲天下', rightText: '漓江泛舟<br/>如诗如画' } },
+                    { date: '2026-01-05', title: '结婚7周年·往后余生皆为你', description: '七载春秋，2557个日夜。从初见的心动到相守的笃定，从二人世界到三口之家，我们走过了万水千山，也历经了柴米油盐。过程中有磕磕绊绊，有笑有泪，但正是这些真实的点滴，构成了我们独一无二的生活。感谢你始终在我身边，包容我的不完美，陪伴我成长。结婚7周年快乐！往后余生，我们继续携手并肩，更加努力，把平凡的日子过成诗，把简单的生活酿成蜜。', imageUrl: 'https://img.remit.ee/api/file/BQACAgUAAyEGAASHRsPbAAEPjnlpW3G3YQaHPFmIVIW93ItuuxF_6gACbBkAAkKH4FbbAAEY3vOz7nk4BA.jpg', position: [114.046753,22.543096], isAnniversary: true, decoration: { icon: 'fas fa-diamond', leftText: '七载相伴<br/>初心未改', rightText: '往后余生<br/>携手同行' } }
+                ]);
+
+                // 响应式状态
+                const currentIndex = ref(-1);
+                const currentEvent = ref(null);
+                const dialogVisible = ref(false);
+                
+                // 地图相关变量
+                let map = null;
+                let markers = [];
+                let infoWindow = null;
+                let polyline = null;
+                let journeyMarker = null;
+                let mapInitInterval = null;
+
+                // ========== 核心功能：计算相识时长和旅程总里程 ==========
+                // 1. 计算相识时长（年/月/日）
+                const calculateAcquaintanceDuration = () => {
+                    const start = new Date(loveStartDate);
+                    const end = new Date(currentDate);
+                    
+                    let years = end.getFullYear() - start.getFullYear();
+                    let months = end.getMonth() - start.getMonth();
+                    let days = end.getDate() - start.getDate();
+
+                    if (months < 0) {
+                        years--;
+                        months += 12;
+                    }
+                    if (days < 0) {
+                        const lastMonth = new Date(end.getFullYear(), end.getMonth(), 0);
+                        days += lastMonth.getDate();
+                        months--;
+                    }
+                    return `${years}年${months}月${days}天`;
+                };
+
+                // 2. 计算两点间距离（Haversine公式）
+                const calculateDistance = (lat1, lon1, lat2, lon2) => {
+                    const R = 6371; // 地球半径（公里）
+                    const dLat = (lat2 - lat1) * Math.PI / 180;
+                    const dLon = (lon2 - lon1) * Math.PI / 180;
+                    const a = Math.sin(dLat/2) * Math.sin(dLat/2) + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon/2) * Math.sin(dLon/2);
+                    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+                    return R * c;
+                };
+
+                // 3. 计算旅程总里程（已修复逻辑错误）
+                const calculateTotalDistance = () => {
+                    let total = 0;
+                    const validEvents = events.value.filter(event => event.position && event.position.length === 2);
+
+                    if (validEvents.length < 2) return 0;
+
+                    for (let i = 1; i < validEvents.length; i++) {
+                        const [lon1, lat1] = validEvents[i - 1].position;
+                        const [lon2, lat2] = validEvents[i].position;
+                        const distance = calculateDistance(lat1, lon1, lat2, lon2); // 修正：传递正确的经纬度数值
+                        total += distance;
+                    }
+                    return Math.round(total);
+                };
+
+                // 4. 初始化统计数据并更新到页面
+                const initStatistics = () => {
+                    const duration = calculateAcquaintanceDuration();
+                    const distance = calculateTotalDistance();
+                    
+                    document.getElementById('acquaintance-duration').textContent = duration;
+                    document.getElementById('total-distance').textContent = distance;
+                };
+
+                // ========== 情侣图标轨迹动画 ==========
+                const startJourneyAnimation = (path) => {
+                    if (!map || !path || path.length < 2) return;
+
+                    const coupleIcon = new AMap.Icon({
+                        size: new AMap.Size(40, 40),
+                        image: 'https://img.remit.ee/api/file/BQACAgUAAyEGAASHRsPbAAEPihFpWkqzDmaehy5W-brLOlTw4tpXyQACgRwAAkKH2FZlhEGGwJTX0TgE.jpg',
+                        imageSize: new AMap.Size(40, 40)
+                    });
+
+                    journeyMarker = new AMap.Marker({
+                        position: path[0],
+                        icon: coupleIcon,
+                        offset: new AMap.Pixel(-20, -20),
+                        zIndex: 100,
+                        animation: 'AMAP_ANIMATION_BOUNCE'
+                    });
+                    map.add(journeyMarker);
+
+                    let currentStep = 0;
+                    const moveSpeed = 0.02;
+                    const moveInterval = 15;
+                    const pauseTime = 1000;
+
+                    const moveToNextPoint = () => {
+                        if (currentStep >= path.length - 1) {
+                            currentStep = 0;
+                            journeyMarker.setPosition(path[0]);
+                            setTimeout(moveToNextPoint, pauseTime);
+                            return;
+                        }
+                        const startPoint = path[currentStep];
+                        const endPoint = path[currentStep + 1];
+                        const dx = endPoint[0] - startPoint[0];
+                        const dy = endPoint[1] - startPoint[1];
+                        const distance = Math.sqrt(dx * dx + dy * dy);
+                        const steps = Math.ceil(distance / moveSpeed);
+                        let currentStepCount = 0;
+
+                        const moveIntervalId = setInterval(() => {
+                            currentStepCount++;
+                            const progress = currentStepCount / steps;
+                            
+                            if (progress >= 1) {
+                                clearInterval(moveIntervalId);
+                                journeyMarker.setPosition(endPoint);
+                                currentStep++;
+                                setTimeout(moveToNextPoint, pauseTime);
+                            } else {
+                                const currentLng = startPoint[0] + dx * progress;
+                                const currentLat = startPoint[1] + dy * progress;
+                                journeyMarker.setPosition([currentLng, currentLat]);
+                            }
+                        }, moveInterval);
+                    };
+                    moveToNextPoint();
+                };
+
+                // 处理时间轴点击事件
+                const handleTimelineClick = (index) => {
+                    if (index < 0 || index >= events.value.length || !map) return;
+                    
+                    currentIndex.value = index;
+                    currentEvent.value = events.value[index];
+                    
+                    const targetPosition = events.value[index].position;
+                    map.setZoomAndCenter(15, targetPosition);
+                    
+                    nextTick(() => {
+                        const activeTimelineItem = document.querySelector('.el-timeline-item.is-active');
+                        if (activeTimelineItem) {
+                            const timelineContainer = document.querySelector('.timeline-container');
+                            timelineContainer.scrollTop = activeTimelineItem.offsetTop - timelineContainer.offsetTop - 50;
+                        }
+                    });
+                    
+                    setTimeout(() => {
+                        if (markers[index]) {
+                            markers[index].emit('click', {});
+                        }
+                    }, 300);
+                };
+                
+                // 处理图片加载错误
+                const handleImageError = (event) => {
+                    event.target.src = 'https://placehold.co/800x500/e8f4f8/4299e1?text=美好的回忆...';
+                };
+
+                // 初始化地图
+                const initMap = () => {
+                    map = new AMap.Map('map-container', {
+                        zoom: 6,
+                        center: [126.53, 46.58],
+                        resizeEnable: true,
+                        mapStyle: 'amap://styles/light'
+                    });
+
+                    // 修正：从 script 标签获取 HTML 字符串
+                    const infoWindowTemplate = document.getElementById('info-window-template');
+                    const templateHtml = infoWindowTemplate.innerHTML;
+
+                    map.on('complete', () => {
+                        console.log('地图初始化完成');
+                        document.getElementById('map-container').classList.add('loaded'); // 移除加载动画
+                        
+                        infoWindow = new AMap.InfoWindow({ offset: new AMap.Pixel(0, -30) });
+
+                        events.value.forEach((event, index) => {
+                            if (!event.position) return;
+                            
+                            const marker = new AMap.Marker({
+                                position: event.position,
+                                title: event.title,
+                                icon: event.isAnniversary ? 'https://webapi.amap.com/theme/v1.3/markers/n/mark_red.png' : 'https://webapi.amap.com/theme/v1.3/markers/n/mark_a.png',
+                                zIndex: 10
+                            });
+                            
+                            marker.on('click', () => {
+                                markers.forEach((m, i) => {
+                                    const eventItem = events.value[i];
+                                    m.setIcon(eventItem.isAnniversary ? 'https://webapi.amap.com/theme/v1.3/markers/n/mark_red.png' : (i === index ? 'https://webapi.amap.com/theme/v1.3/markers/n/mark_b.png' : 'https://webapi.amap.com/theme/v1.3/markers/n/mark_a.png'));
+                                });
+                                
+                                // 1. 创建一个临时的 DOM 元素来解析 HTML 字符串
+                                const tempDiv = document.createElement('div');
+                                tempDiv.innerHTML = templateHtml;
+                                
+                                // 2. 获取并克隆模板的根节点
+                                const contentNode = tempDiv.firstElementChild.cloneNode(true);
+
+                                // 填充数据
+                                const titleEl = contentNode.querySelector('.info-title');
+                                const dateEl = contentNode.querySelector('.info-date');
+                                const descEl = contentNode.querySelector('.info-description');
+                                
+                                titleEl.textContent = event.title;
+                                dateEl.textContent = event.date;
+                                descEl.textContent = event.description;
+
+                                // 添加周年纪念类
+                                const contentWrapper = contentNode;
+                                if (event.isAnniversary) {
+                                    contentWrapper.classList.add('anniversary');
+                                }
+
+                                // 设置内容
+                                infoWindow.setContent(contentNode);
+                                infoWindow.open(map, marker.getPosition());
+                                
+                                currentIndex.value = index;
+                                currentEvent.value = event;
+
+                                nextTick(() => {
+                                    const activeTimelineItem = document.querySelector('.el-timeline-item.is-active');
+                                    if (activeTimelineItem) {
+                                        const timelineContainer = document.querySelector('.timeline-container');
+                                        timelineContainer.scrollTop = activeTimelineItem.offsetTop - timelineContainer.offsetTop - 50;
+                                    }
+                                });
+                            });
+                            markers.push(marker);
+                        });
+                        
+                        map.add(markers);
+
+                        if (markers.length > 1) {
+                            const path = events.value.map(event => event.position).filter(Boolean);
+                            polyline = new AMap.Polyline({
+                                path: path,
+                                borderWeight: 3,
+                                strokeColor: "#FF7A9C",
+                                strokeOpacity: 0.8,
+                                strokeStyle: "solid",
+                                strokeDasharray: [15, 5],
+                                lineJoin: 'round',
+                                lineCap: 'round',
+                                zIndex: 5
+                            });
+                            map.add(polyline);
+
+                            setTimeout(() => {
+                                startJourneyAnimation(path);
+                            }, 500);
+                        }
+                    });
+                };
+
+                // 组件挂载时初始化
+                onMounted(() => {
+                    console.log('组件挂载完成，开始初始化地图');
+                    initStatistics();
+                    if (window.AMap) {
+                        initMap();
+                    } else {
+                        mapInitInterval = setInterval(() => {
+                            if (window.AMap) {
+                                clearInterval(mapInitInterval);
+                                initMap();
+                            }
+                        }, 100);
+                    }
+                });
+
+                // 组件卸载前清理资源
+                onBeforeUnmount(() => {
+                    if (mapInitInterval) clearInterval(mapInitInterval);
+                    if (journeyMarker && map) map.remove(journeyMarker);
+                    if (polyline && map) map.remove(polyline);
+                    if (markers.length && map) map.remove(markers);
+                    if (map) map.destroy();
+                }); 
+
+                return {
+                    events,
+                    currentIndex,
+                    currentEvent,
+                    dialogVisible,
+                    handleTimelineClick,
+                    handleImageError
+                };
+            }
+        }).use(ElementPlus).mount('#app');
+    </script>
+</body>
+</html>
